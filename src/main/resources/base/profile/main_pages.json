@@ -1,0 +1,25 @@
+{
+  "src": [
+    "pages/SplashPage",
+    "pages/MainPage",
+    "pages/PinyinPage",
+    "pages/MathPage",
+    "pages/EnglishPage",
+    "pages/LiteracyPage",
+    "pages/PoetryPage",
+    "pages/DrawingPage",
+    "pages/DrawingGalleryPage",
+    "pages/MemoryGamePage",
+    "pages/PuzzleGamePage",
+    "pages/SpotDiffPage",
+    "pages/NumberConnectPage",
+    "pages/ParentCenterPage",
+    "pages/KidsLearningApp",
+    "pages/LearningReportPage",
+    "pages/SettingsPage",
+    "pages/HelpFeedbackPage",
+    "pages/LearningReminderPage",
+    "pages/ThemePage",
+    "pages/ThemeDemoPage"
+  ]
+}

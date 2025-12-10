@@ -1,0 +1,149 @@
+/**
+ * 增强版数学学习页面
+ * 包含多种题型: 计算题、比较题、填空题、数数题
+ */
+import { appStorage } from '../storage/AppStorageManager';
+import { achievementManager } from '../storage/AchievementManager';
+import { ScoreConfig } from '../common/Constants';
+import { learningService } from '../services/LearningService';
+import { scoreService } from '../services/ScoreService';
+import { MathPageStyles } from '../common/MathPageStyles';
+import { ArrayUtils } from '../utils/ArrayUtils';
+
+/**
+ * 难度等级枚举
+ */
+enum Difficulty {
+  EASY = 'easy',
+  MEDIUM = 'medium',
+  HARD = 'hard'
+}
+
+/**
+ * 题型枚举
+ */
+enum QuestionType {
+  CALCULATION = 'calculation',    // 计算题
+  COMPARISON = 'comparison',      // 大小比较
+  FILL_BLANK = 'fill_blank',      // 填空题
+  COUNT = 'count'                 // 数数题
+}
+
+/**
+ * 选项配置接口
+ */
+interface SelectOption {
+  label: string;
+  value: string;
+  color: string;
+}
+
+/**
+ * 数学问题接口
+ */
+interface MathQuestion {
+  type: QuestionType;
+  question: string;
+  answer: number | string;
+  options?: string[];
+  num1?: number;
+  num2?: number;
+  operator?: string;
+}
+
+@Entry
+@Component
+struct MathPage {
+  // ========== 状态变量 ==========
+  @State currentQuestion: MathQuestion = this.generateQuestion();
+  @State userAnswer: string = '';
+  @State score: number = 0;
+  @State totalQuestions: number = 0;
+  @State correctCount: number = 0;
+  @State difficulty: Difficulty = Difficulty.EASY;
+  @State questionType: QuestionType = QuestionType.CALCULATION;
+  @State showResult: boolean = false;
+  @State isCorrect: boolean = false;
+  @State sessionCorrectCount: number = 0;
+
+  // ========== 配置常量 ==========
+  private readonly DIFFICULTY_OPTIONS: SelectOption[] = [
+    { label: '简单', value: Difficulty.EASY, color: MathPageStyles.COLOR_SUCCESS },
+    { label: '中等', value: Difficulty.MEDIUM, color: MathPageStyles.COLOR_WARNING },
+    { label: '困难', value: Difficulty.HARD, color: MathPageStyles.COLOR_ERROR }
+  ];
+
+  private readonly QUESTION_TYPE_OPTIONS: SelectOption[] = [
+    { label: '计算', value: QuestionType.CALCULATION, color: MathPageStyles.COLOR_PRIMARY },
+    { label: '比大小', value: QuestionType.COMPARISON, color: MathPageStyles.COLOR_PURPLE },
+    { label: '填空', value: QuestionType.FILL_BLANK, color: MathPageStyles.COLOR_DEEP_ORANGE },
+    { label: '数数', value: QuestionType.COUNT, color: MathPageStyles.COLOR_CYAN }
+  ];
+
+  // ========== 生命周期 ==========
+  async aboutToAppear() {
+    this.generateQuestion();
+    await this.loadProgress();
+  }
+
+  /**
+   * 加载学习进度
+   */
+  private async loadProgress() {
+    try {
+      const progress = await appStorage.getLearningProgress('数学');
+      if (progress) {
+        this.totalQuestions = progress.completedLessons;
+      }
+    } catch (error) {
+      console.error('加载进度失败:', JSON.stringify(error));
+      this.getUIContext().getPromptAction().showToast({
+        message: '加载进度失败，请重试',
+        duration: 2000
+      });
+    }
+  }
+
+  // ========== UI 构建 ==========
+  build() {
+    Column() {
+      // 顶部导航栏
+      this.TopNavigationBar()
+
+      // 难度选择
+      this.DifficultySelector()
+
+      // 题型选择
+      this.QuestionTypeSelector()
+
+      // 统计信息
+      this.StatisticsBar()
+
+      // 题目显示区域
+      Column() {
+        if (this.showResult) {
+          this.ResultDisplay()
+        } else {
+          this.renderQuestion()
+        }
+      }
+      .margin({ top: MathPageStyles.SPACING_XLARGE })
+
+      // 数字键盘或选项
+      if (this.questionType === QuestionType.COMPARISON) {
+        this.ComparisonButtons()
+      } else {
+        this.NumberKeyboard()
+      }
+
+      // 下一题按钮
+      if (this.showResult) {
+        this.NextButton()
+      }
+
+      Blank()
+    }
+    .width('100%%')
+    .height('100%%')
+    .backgroundColor(MathPageStyles.COLOR_BG_PAGE)
+  }

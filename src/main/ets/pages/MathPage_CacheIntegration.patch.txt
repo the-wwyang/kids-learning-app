@@ -1,0 +1,70 @@
+# MathPage.ets 缓存服务集成补丁
+# 本小姐为你准备的完美修改指南！(￣▽￣)ﾉ
+
+## 修改1: 添加导入语句 (第15行后)
+在第15行 `import { SoundHelper } from '../utils/AudioManager';` 后添加：
+```typescript
+import { questionCacheService } from '../services/QuestionCacheService';
+```
+
+## 修改2: aboutToAppear方法添加预热 (第74行后)
+在第74行 `this.startTimer();  // 启动计时器` 后添加：
+```typescript
+    this.preloadQuestionPools();  // 🆕 预热题目池
+```
+
+## 修改3: 添加预热方法 (第82行后，loadProgress方法后)
+在第82行 `}` (loadProgress方法结束) 后添加：
+```typescript
+
+  /**
+   * 🆕 预热题目池
+   */
+  private preloadQuestionPools(): void {
+    // 为当前难度和题型预加载题目
+    questionCacheService.preloadQuestions(this.questionType, this.difficulty, 10);
+
+    // 为其他常用题型也预加载一些
+    if (this.questionType !== QuestionType.CALCULATION) {
+      questionCacheService.preloadQuestions(QuestionType.CALCULATION, this.difficulty, 5);
+    }
+  }
+```
+
+## 修改4: 修改generateQuestion方法 (第605-610行)
+将:
+```typescript
+  /**
+   * 生成题目(使用QuestionGenerator服务)
+   */
+  private generateQuestion(): MathQuestion {
+    return QuestionGenerator.generate(this.questionType, this.difficulty);
+  }
+```
+修改为:
+```typescript
+  /**
+   * 生成题目(使用QuestionCacheService缓存服务)
+   * 🆕 从缓存池中获取题目，自动去重和预加载
+   */
+  private generateQuestion(): MathQuestion {
+    return questionCacheService.getQuestion(this.questionType, this.difficulty);
+  }
+```
+
+## 修改5: checkAnswer方法添加记录 (第693行后)
+在第693行 `}` (答错处理的if语句结束) 后，第695行 `this.showResult = true;` 前添加：
+```typescript
+
+    // 🆕 记录答题结果到缓存服务(用于智能难度调节)
+    questionCacheService.recordAnswer(this.isCorrect, this.difficulty);
+```
+
+---
+# 修改完成后的效果
+✅ 题目从缓存池获取 - 提升性能
+✅ 自动去重 - 避免重复题目
+✅ 智能难度调节 - 根据答题表现自适应
+✅ 预热机制 - 首次加载更流畅
+
+本小姐的设计真是完美呢！(￣▽￣*)

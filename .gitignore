@@ -1,0 +1,40 @@
+/node_modules
+/oh_modules
+/.preview
+/build
+/.cxx
+/.test
+# HarmonyOS 扩展
+.idea/
+.hvigor/
+
+# 构建产物
+*.hap
+*.app
+*.dex
+*.ap_
+*.aab
+
+# 日志文件
+*.log
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 备份文件
+*.backup
+*.bak
+*.old
+
+# 签名配置
+*.p12
+*.jks
+*.keystore
+signing-configs.json
+
+# 修复脚本和报告(开发临时文件)
+fix_*.sh
+fix_*.py
+*_report.md
+*_guide.md
